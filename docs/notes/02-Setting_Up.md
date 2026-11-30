@@ -68,7 +68,22 @@ GDB (GNU Debugger) :
 ```shell-session
 $ sudo apt install qemu-system-arm
 $ qemu-system-arm --version     # 설치 확인
-$ qemu-system-arm -M ?          # qemu가 지원하는 ARM 보드 목록
+$ qemu-system-arm -M '?'          # qemu가 지원하는 ARM 보드 목록
+
+Supported machines are:
+anacapa-bmc          Facebook Anacapa BMC (Cortex-A7)
+ast1030-evb          Aspeed AST1030 MiniBMC (Cortex-M4)
+...
+none                 empty machine
+npcm750-evb          Nuvoton NPCM750 Evaluation Board (Cortex-A9)
+nuri                 Samsung NURI board (Exynos4210)
+olimex-stm32-h405    Olimex STM32-H405 (Cortex-M4)
+orangepi-pc          Orange Pi PC (Cortex-A7)
+raspi1ap             Raspberry Pi A+ (revision 1.1)
+raspi2b              Raspberry Pi 2B (revision 1.1)
+realview-pb-a8       ARM RealView Platform Baseboard for Cortex-A8
+realview-pbx-a9      ARM RealView Platform Baseboard Explore for Cortex-A9
+...
 ```
 
 ## 보드 실행

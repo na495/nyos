@@ -1,4 +1,4 @@
-# nyos build files 
+# nyos build files
 build/
 *.axf
 *.bin
