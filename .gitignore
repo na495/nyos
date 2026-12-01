@@ -1,4 +1,4 @@
-# nyos build files 
+# nyos build files
 build/
 *.axf
 *.bin
@@ -11,3 +11,6 @@ docs/templates/
 
 # macOS defult file
 .DS_Store
+
+# vim swap file
+*.swp
