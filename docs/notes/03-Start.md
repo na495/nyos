@@ -39,7 +39,7 @@ ARM 코어는 전원이 켜지면 메모리 주소 `0x00000000`에서 32bits 명
 - 이 위치에 부팅 코드가 있어야 펌웨어가 동작함
 - 이후 리셋벡터 내에 익셉션 벡터 테이블(리셋, 인터럽트 같은 예외 상황별 진입점을 모음)을 구성함
 
-Entry.S :
+boot/Entry.S :
 
 ```armasm
 .text                           @ 이후 코드를 실행 코드 섹션(.text)에 배치
@@ -98,6 +98,8 @@ SECTIONS
 
 
 1. 링크 : `.o` → `.axf` (ELF)
+
+terminal :
 ```shell-session
 $ arm-none-eabi-ld -n -T ./nyos.ld -nostdlib -o nyos.axf boot/Entry.o
 ```
@@ -106,32 +108,39 @@ $ arm-none-eabi-ld -n -T ./nyos.ld -nostdlib -o nyos.axf boot/Entry.o
 	- `-nostdlib` : 표준 라이브러리 제외 (베어메탈)
 <br><br>
 2. 역어셈블 : `vector_start`가 `0x00000000`에 있는지 확인
-```shell-session
-$ arm-none-eabi-objdump -D nyos.axf                                  # -D : 코드뿐만 아니라 파일 안의 '모든 섹션(메타데이터 포함)'을 강제로 어셈블리어로 번역 | -d : 코드만 어셈블리어로 번역
-nyos.axf:     file format elf32-littlearm
-Disassembly of section .text:                                        # text 섹션
 
-00000000 <vector_start>:
-   0:	e1a00001 	mov	r0, r1                                       # [주소 0번지] | [기계어: 0xe1a00001] | [어셈블리: mov r0, r1]
+terminal :
+   ```shell-session
+   $ arm-none-eabi-objdump -D nyos.axf                                  
+   # -D : 코드뿐만 아니라 파일 안의 '모든 섹션(메타데이터 포함)'을 강제로 어셈블리어로 번역 | -d : 코드만 어셈블리어로 번역
+   nyos.axf:     file format elf32-littlearm
 
-00000004 <verctor_end>:
-	...
+   # text 섹션
+   Disassembly of section .text:                                        
 
-Disassembly of section .ARM.attributes:                              # ARM.attributes 섹션 (메타데이터 섹션)
+   # [주소 0번지] | [기계어: 0xe1a00001] | [어셈블리: mov r0, r1]
+   00000000 <vector_start>:
+      0:	e1a00001 	mov	r0, r1
 
-00000000 <.ARM.attributes>:
-   0:	00002841 	andeq	r2, r0, r1, asr #16
-   4:	61656100 	cmnvs	r5, r0, lsl #2
-   8:	01006962 	tsteq	r0, r2, ror #18
-   c:	0000001e 	andeq	r0, r0, lr, lsl r0
-  10:	726f4305 	rsbvc	r4, pc, #335544320	@ 0x14000000
-  14:	2d786574 	ldclcs	5, cr6, [r8, #-464]!	@ 0xfffffe30
-  18:	06003841 	streq	r3, [r0], -r1, asr #16
-  1c:	0841070a 	stmdaeq	r1, {r1, r3, r8, r9, sl}^
-  20:	0a020901 	beq	8242c <verctor_end+0x82428>
-  24:	44010c03 	strmi	r0, [r1], #-3075	@ 0xfffff3fd
-  28:	Address 0x28 is out of bounds.
-```
+   00000004 <verctor_end>:
+   	...
+
+   # ARM.attributes 섹션 (메타데이터 섹션)
+   Disassembly of section .ARM.attributes: 
+
+   00000000 <.ARM.attributes>:
+      0:	00002841 	andeq	r2, r0, r1, asr #16
+      4:	61656100 	cmnvs	r5, r0, lsl #2
+      8:	01006962 	tsteq	r0, r2, ror #18
+      c:	0000001e 	andeq	r0, r0, lr, lsl r0
+     10:	726f4305 	rsbvc	r4, pc, #335544320	@ 0x14000000
+     14:	2d786574 	ldclcs	5, cr6, [r8, #-464]!	@ 0xfffffe30
+     18:	06003841 	streq	r3, [r0], -r1, asr #16
+     1c:	0841070a 	stmdaeq	r1, {r1, r3, r8, r9, sl}^
+     20:	0a020901 	beq	8242c <verctor_end+0x82428>
+     24:	44010c03 	strmi	r0, [r1], #-3075	@ 0xfffff3fd
+     28:	Address 0x28 is out of bounds.
+   ```
 
 ## 빌드 자동화 (Makefile)
 
@@ -210,7 +219,7 @@ $ (gdb) x/4x 0
 | [11:8]  | Read-only | ARCH  | 0x5   | 버스 아키텍처 (`0x4`: AHB, `0x5`: AXI)                   |
 | [7:0]   | Read-only | FPGA  | -     | FPGA 빌드 번호                                         |
 
-
+terminal :
 ```shell-session
 $ make
 $ make debug
@@ -229,7 +238,7 @@ $ (gdb) list                        # 현재 실행 위치(0x0)의 원본 어셈
 			LDR R1, [R0]            # R0가 가리키는 주소(0x10000000)에서 보드 ID 값을 읽어 R1에 저장
 ```
 
-
+terminal :
 
 ```shell-session
 $ (gdb) info register                                     # 첫 번째 명령어(LDR R0, =0x10000000) 실행 전 레지스터 상태 확인
@@ -260,7 +269,7 @@ pc             0x4                 0x4 <vector_start+4>   # 다음 명령어 주
 
 다음 명령어 실행 후에는 R0에 `0x10000000`이 저장되며, 다음 명령어를 또 실행하면 ARM 코어는 메모리 주소 `0x10000000` 에서 값을 읽어서 R1에 저장한다.
 
-```sell-session
+```shell-session
 $ (gdb) i r
 r0             0x10000000          268435456           # SYS_ID 레지스터 주소 유지
 r1             0x1780500           24642816            # 0x10000000에서 읽어온 RealView PB-A8 보드 ID : 0x01780500

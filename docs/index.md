@@ -1,3 +1,5 @@
+<!-- README.md 에서 자동 생성 (make sidebar). 직접 수정 X -->
+
 # nyos
 
 『임베디드 OS 개발 프로젝트』(이만우 저)를 기반으로 만드는 ARM용 RTOS 학습 프로젝트
