@@ -10,7 +10,7 @@
 	vector_start:
 		LDR PC, reset_handler_addr
 		LDR PC, svc_handler_addr
-		LDR PC, svc_handler_addr
+		LDR PC, undef_handler_addr
 		LDR PC, pftch_abt_handler_addr
 		LDR PC, data_abt_handler_addr
 		B	.

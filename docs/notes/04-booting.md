@@ -146,9 +146,9 @@ boot/Entry.S :
 
         vector_start:                                         # 익셉션 벡터 테이블
                 LDR PC, reset_handler_addr
+                LDR PC, undef_handler_addr
                 LDR PC, svc_handler_addr
-                LDR PC, svc_handler_addr
-                LDR PC, pfftch_abt_handler_addr
+                LDR PC, pftch_abt_handler_addr
                 LDR PC, data_abt_handler_addr
                 B       .
                 LDR PC, irq_handler_addr
@@ -158,6 +158,7 @@ boot/Entry.S :
                 undef_handler_addr:     .word dummy_handler   # undef_handler_addr : 라벨 | .word : 4바이트(32비트) 확보하는 지시자 | dummy_handler : 초기값
                 svc_handler_addr:       .word dummy_handler
                 pftch_abt_handler_addr: .word dummy_handler
+                data_abt_handler_addr:  .word dummy_handler
                 irq_handler_addr:       .word dummy_handler
                 fiq_handler_addr:       .word dummy_handler
         verctor_end:
@@ -283,7 +284,7 @@ boot/Entry.S :
 
         vector_start:
                 LDR PC, reset_handler_addr
-                LDR PC, svc_handler_addr
+                LDR PC, undef_handler_addr
                 LDR PC, svc_handler_addr
                 LDR PC, pftch_abt_handler_addr
                 LDR PC, data_abt_handler_addr
